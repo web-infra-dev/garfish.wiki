@@ -1,5 +1,3 @@
-# [Garfish] API文档
-
 # Garfish
 
 ## 属性
@@ -33,13 +31,13 @@ Garfish基于路由驱动的入口函数，设置子应用应用和配置，Opti
 传入需要注册的子应用列表
 ```typescript
 interface AppInfo {
-   name:string;
-   entry:string;
-   cache?:boolean;
-   props?: Record<string,any>;
-   activeWhen?:string| ((path:string) =>boolean);// 手动加载，可不填写路由
-   active?:(appInfo: AppInfo, rootPath:string) =>void;
-   deactive?:(appInfo: AppInfo, rootPath:string) =>void;
+    name: string;
+    entry: string;
+    cache?: boolean;
+    props?: Record<string, any>;
+    activeWhen?: string | ((path: string) => boolean); // 手动加载，可不填写路由
+    active?: (appInfo: AppInfo, rootPath: string) => void;
+    deactive?: (appInfo: AppInfo, rootPath: string) => void;
 }
 ```
    - `name` 子应用的名称，也是唯一标志符，需要保持唯一 
@@ -67,13 +65,6 @@ interface AppInfo {
 
 - `sandbox?：SandboxConfig` 可选 
 
-```typescript
-interface SandboxConfig{
-   open:boolean;
-   snapshot:boolean；
-   modules?: Record<string, (sandbox: SandBox) => OverridesData>;
-}
-```
    - `open` 是否开启沙箱环境隔离 
 
    - `snapshot` 是否启用快照沙箱，沙箱分为VM沙箱（推荐使用，基于Proxy）和快照沙箱（兼容性更好） 
@@ -81,13 +72,6 @@ interface SandboxConfig{
    - `modules Record<string, (sandbox: SandBox) => OverridesData>;` 
 
 【高级用法】自定义沙箱环境的覆盖，目前Garfish会对产生副作用的全局变量进行覆盖和重写，如LocalStorage、addEventListeners等，一般不建议配置
-```typescript
-interface OverridesData{
-   recover?: () =>void;
-   override?: Record<string, any>;
-   created?: (context: SandBox['context']) =>void;
-}
-```
 
 - `autoRefreshApp?: boolean` 
 
@@ -95,7 +79,6 @@ interface OverridesData{
 
 - `props?: Record<string, any>;` 
 
-提供参数作为子应用的 `provider` 参数
 
 - `disablePreloadApp?: boolean` 
 
@@ -111,12 +94,6 @@ interface OverridesData{
 
 - 生命周期 
 
-```typescript
-type LifeCycleFn = (
-   appInfo: AppInfo,
-   path:string,
-) => Promise<any> |void;
-```
    - `beforeLoad: (appInfo: AppInfo) => Promise<any> | void;` 加载子应用的钩子，返回falsy的值则子应用不会加载 
 
    - `beforeEval: LifeCycleFn` 子应用代码编译前 
@@ -160,28 +137,28 @@ type LifeCycleFn = (
 示例：
 ```typescript
 // 主应用共享组件
-import Vuefrom'vue';
-import Vuexfrom'vuex';
-import VueRouterfrom'vue-router';
-import Componentfrom'./components'
+import Vue from 'vue';
+import Vuex from 'vuex';
+import VueRouter from 'vue-router';
+import Component from './components'
 
 Garfish.setExternal({
-   'vue': Vue,
-   'vuex': Vuex,
-   'vue-router': VueRouter,
+  'vue': Vue,
+  'vuex': Vuex,
+  'vue-router': VueRouter,
 });
 
-Garfish.setExternal('component','Compoennt')
+Garfish.setExternal('component', 'Compoennt')
 
 // 可在子应用共用依赖，配置webpack，不将共享的依赖打包进入源码。
 // 子应用webpack配置
-module.exports= {
-externals: {
-   'vue':'vue',
-   'vuex':'vuex',
-   'vue-router':'vue-router',
-   'Compoennt':'Compnoent'
-},
+module.exports = {
+  externals: {
+    'vue': 'vue',
+    'vuex': 'vuex',
+    'vue-router': 'vue-router',
+    'Compoennt': 'Compnoent'
+  },
 }
 ```
 **注意：目前资源共享能力，不会校验子应用间的包版本差异，在使用时需要保证共享资源之间的版本相同，否则可能会导致意外的异常场景，后续会增加版本校验等高级特性**
@@ -191,18 +168,18 @@ externals: {
 用于注册子应用信息，除了在 Garfish.run 启动时注册信息外，还允许通过此方法注册子应用信息。
 ```typescript
 Garfish.registerApp({
-   name:'childApp',
-   entry:'sourceUrl',
-   activeWhen:'/xx',
+  name: 'childApp',
+  entry: 'sourceUrl',
+  activeWhen: '/xx',
 })
 
 // 也可以通过传入一个数组，注册多个 app
 Garfish.registerApp([
-{
-   name:'childApp',
-   entry:'sourceUrl',
-   activeWhen:'/xx',
-},
+  {
+   name: 'childApp',
+   entry: 'sourceUrl',
+   activeWhen: '/xx',
+  },
 ])
 ```
 ### loadApp(name: string, options?: LoadAppOptions) : App
@@ -218,21 +195,21 @@ Garfish.registerApp([
 
 **示例**
 ```typescript
-async function loadApp(name){
-const app = await Garfish.loadApp(name);
-// 如果在 beforeLoad 中返回 false，将阻止加载 app，此时就可能没有 app
-if(!app) {
-   return() =>{};
-}
+async function loadApp(name) {
+  const app = await Garfish.loadApp(name);
+  // 如果在 beforeLoad 中返回 false，将阻止加载 app，此时就可能没有 app
+  if (!app) {
+    return () => {};
+  }
 
-const{ mount, unMount, provider } = await app.run({
-   sandbox:true,
-   domGetter:'#submoduleByCunstom',
-});
+  const { mount, unMount, provider } = await app.run({
+    sandbox: true,
+    domGetter: '#submoduleByCunstom',
+  });
 
-// 记得一定要 await，mount 方法内部会调用钩子，可能会含有异步行为
-await mount();
-   returnunMount;
+  // 记得一定要 await，mount 方法内部会调用钩子，可能会含有异步行为
+  await mount();
+  return unMount;
 };
 ```
 ### getGlobalObject() : Window
@@ -240,22 +217,22 @@ await mount();
 用于获取原生的全局对象，无论此时处于主应用还是子应用中。
 ```typescript
 const nativeWindow = Garfish.getGlobalObject();
-nativeWindow.localStorage.setItem();// 可以逃逸garfish的localstorage隔离
+nativeWindow.localStorage.setItem(); // 可以逃逸garfish的localstorage隔离
 ```
 ### setGlobalValue(key: string | symbol, value: any) : Garfish
 
 用于给全局对象设置一个值，这会允许逃逸沙箱。
 ```typescript
-Garfish.setGlobalValue('a',1);
-console.log(Garfish.getGlobalObject().a);// 1
+Garfish.setGlobalValue('a', 1);
+console.log(Garfish.getGlobalObject().a); // 1
 ```
 ### clearEscapeEffect(key: string | symbol): Garfish
 
 我们发现有一些特殊的行为会逃逸沙箱系统，我们可以使用此方法来清除逃逸的变量，正常情况用户不需要关注。
 ```typescript
 // 由于目前使用this在非严格模式下会使得变量声明逃逸，可以避免这种写法，或手动清除
-this.a =123;
-Garfish.clearEscapeEffect('a');
+this.xxxa = 123;
+Garfish.clearEscapeEffect('xxxa');
 ```
 
 # Router
@@ -294,13 +271,6 @@ Garfish通过Router来实现应用的切换以及路由守卫的功能。
 
 - 本 api 可以在 react-router-prompt 触发多次时，配合 autoRefreshApp 配置。关闭其他跳转方法触发子应用刷新组件，可限制 prompt 触发多次或子应用额外卸载多次的场景。 
 
-```typescript
-<a onclick="window.Garfish.router.push({path: '/vue-a'})">Vue A</a><br/>
-<a onclick="window.Garfish.router.push({path: '/vue-a/todo'})">Vue A sub route</a><br/>
-<a onclick="window.Garfish.router.push({path: '/vue-b'})">Vue B</a><br/>
-<a onclick="window.Garfish.router.replace({path: '/react2'})">react2</a><br/>
-<a onclick="window.Garfish.router.push({path: '/error'})">error path</a><br/>
-```
 #### router.replace({ path: string, query?: Record<string, string> }) : void
 
 跟 router.push 很像，唯一的不同就是，它不会向 history 添加新记录，而是跟它的方法名一样，替换掉当前的 history 记录。
@@ -312,10 +282,10 @@ Garfish通过Router来实现应用的切换以及路由守卫的功能。
 在路由跳转后，子应用挂载前触发。
 ```typescript
 interface RouterInfo {
-   fullPath:string;
-   path:string;
-   query:Object;
-   matched:Array<AppInfo>;
+  fullPath: string;
+  path: string;
+  query: Object;
+  matched: Array<AppInfo>;
 }
 ```
 - 每个守卫方法接收三个参数： 
@@ -327,13 +297,13 @@ interface RouterInfo {
 - next: 阻塞执行回调。 
 
 ```typescript
-Gar.router.beforeEach((to,from, next) =>{
-// console.log(to, from);
-   next();
+Gar.router.beforeEach((to, from, next) => {
+  // console.log(to, from);
+  next();
 })
-Gar.router.afterEach((to,from, next) =>{
-// console.log(to, from);
-   next();
+Gar.router.afterEach((to, from, next) => {
+  // console.log(to, from);
+  next();
 })
 
 Gar.run(...);
@@ -354,36 +324,36 @@ Garfish.channel 用于应用之间的通信。实际上，他有着与 node evne
 > 实际上Channel 也是继承自 EventEmitter 类，但是仅仅供内部使用，如果你是在开发插件，可以使用 Garfish 来通信，我们会在后面的版本中提供 **更加强大** 的应用间通信方式。
 
 ```typescript
-Garfish.channel.on('event',function(a, b){
-   console.log(a, b);// 'a', 'b'
-   console.log(this=== Garfish.channel);// true
+Garfish.channel.on('event', function(a, b) {
+  console.log(a, b); // 'a', 'b'
+  console.log(this === Garfish.channel); // true
 });
 
-Garfish.channel.emit('event','a','b');
+Garfish.channel.emit('event', 'a', 'b');
 ```
 ## 具体 case
 
-
+子应用监听登录事件：
 ```typescript
-const App =() => {
-   const handleLogin =userInfo=>{
-      console.log(`${userInfo.name}has login`);
-   }
-
-   useEffect(() =>{
-      window.Garfish.channel.on('login', handleLogin);
-      return() =>{
-         window.Garfish.channel.removeListener('login', handleLogin);
-      }
-   })
+const App = () => {
+  const handleLogin = userInfo => {
+    console.log(`${userInfo.name} has login`);
+  }
+  
+  useEffect(() => {
+    window.Garfish.channel.on('login', handleLogin);
+    return () => {
+      window.Garfish.channel.removeListener('login', handleLogin);
+    }
+  })
 }
 ```
 主应用触发登录事件：
 ```typescript
-api.getLoginInfo.then(res=>{
-   if(res.code ===0) {
-      window.Garfish.channel.emit('login', res.data);
-   }
+api.getLoginInfo.then(res => {
+  if (res.code === 0) {
+    window.Garfish.channel.emit('login', res.data);
+  }
 })
 ```
 # Props
@@ -396,51 +366,51 @@ Garfish.props用于获取主应用传递过来的公共内容，用起共享数�
 
 ```typescript
 import Garfish from '@byted/gar';
-import{ observable, computed, action } from "mobx";
+import { observable, computed, action } from "mobx";
 
-classStore {
-   @observableprice =0;
-   @observableamount =1;
+class Store {
+    @observable price = 0;
+    @observable amount = 1;
 
-   @computed get total() {
-      return this.price *this.amount;
-   }
+    @computed get total() {
+        return this.price * this.amount;
+    }
 
-   @action.bound
-   increment() {
-      this.amount++;
-   }
+    @action.bound
+    increment() {
+        this.amount++;
+    }
 }
 
 Garfish.run({
-   appID:'test_master_react',
-   domGetter:'#submodule',
-   basename: basePath,
-   apps,
-   props: {
-      store:newStore()
-   }
+  appID: 'test_master_react',
+  domGetter: '#submodule',
+  basename: basePath,
+  apps,
+  props: {
+    store: new Store()
+  }
 });
 ```
 > 子应用获取数据
 
 ```typescript
-let store =window.Garfish.props.store;
+let store = window.Garfish.props.store;
 let price = store.price;
 let amount = store.amount;
 store.increment();
 ```
 // => 或者从provider获取
 ```typescript
-exportprovider({ dom, basename, store }) {
-   return{
-      render:()=>{
-         //...
-      },
-      destroy:()=>{
-         // ...
-      }
-   }
+export provider({ dom, basename, store }) {
+        return {
+            render: ()=>{
+                //...
+        },
+        destroy: ()=>{
+                // ...
+        }
+    }
 }
 ```
 
