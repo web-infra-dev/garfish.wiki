@@ -403,12 +403,12 @@ store.increment();
 // => 或者从provider获取
 ```typescript
 export provider({ dom, basename, store }) {
-        return {
-            render: ()=>{
-                //...
+    return {
+        render: ()=>{
+            //...
         },
         destroy: ()=>{
-                // ...
+            // ...
         }
     }
 }
