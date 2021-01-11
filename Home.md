@@ -5,7 +5,7 @@ Garfish本意是一种小鱼，代表着模块，组成鱼群的小鱼就像组�
 <br><br>
 目前在字节跳动内部有超过60个团队，300个项目使用Garfish。
 ## 安装
-npm i @garfish/core
+`npm i @garfish/core --save`
 
 ## 快速开始
 todo
