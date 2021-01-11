@@ -1,7 +1,7 @@
 ## 打包介绍
 Garfish runtime 相关的包使用 rollup 来构建，每个子包使用同一份脚本来构建，当然也可以做差异化的配置，在子包下的 package.json 下面中增加 buildOptions，他有以下字段，打包的文件将生成到 dist 下，使用 npm run build:core 可以打包 core 下面所有的包
 
-```json
+```javascript
   "buildOptions": {
     "name": "garfish", // 当打包成 umd 或者 esm-browser，以此为例，将以 Garfish 的 namespace 注入到 window 中。没有指定时，默认用子包文件夹转为驼峰后的名字
     "devTemplate": "complete", // 选择需要调试的模板，complete 或 module
