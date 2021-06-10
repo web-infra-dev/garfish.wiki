@@ -235,7 +235,7 @@ function App() {
         setComp(res.getComponent());
       });
     }
-  });
+  }, []);
   return (
     <div>
       {Comp && <Comp />}
