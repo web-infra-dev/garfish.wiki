@@ -212,6 +212,37 @@ async function loadApp(name) {
   return unMount;
 };
 ```
+### loadComponent(name: string, options?: LoadComponentOptions) : Component
+用于加载微组件资源。
+- `name: string` 
+
+微组件名称
+- `LoadComponentOptions: Options` 
+
+可以通过 `cache: boolean` 来决定应用是否缓存，默认会开启
+#### 
+
+**微组件用法示例**
+```typescript
+function App() {
+  const [Comp, setComp] = useState();
+  useEffect(() => {
+    if (!Comp) {
+      Garfish.loadComponent('arco', {
+        url:
+          'https://component/demo/1.0.0/dist/umd/index.js',
+      }).then((res) => {
+        setComp(res.getComponent());
+      });
+    }
+  });
+  return (
+    <div>
+      {Comp && <Comp />}
+    </div>
+  )
+}
+```
 ### getGlobalObject() : Window
 
 用于获取原生的全局对象，无论此时处于主应用还是子应用中。
